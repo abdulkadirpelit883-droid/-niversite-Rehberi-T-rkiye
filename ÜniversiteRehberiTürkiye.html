@@ -2274,6 +2274,31 @@ async function loadRealYokAtlasData() {
     inner.innerHTML = `<span>⚠️ <strong>Tahmini Veri Modu:</strong> yokatlas_2026.json yüklenemedi. Verileri gömmek için embed_data.py çalıştırın veya yerel sunucudan açın.</span>`;
   }
 }
+function initFavInteraction() {
+  const favs = JSON.parse(localStorage.getItem("uniFavs") || "[]");
+  document.querySelectorAll(".uni-card, .university-card, .card").forEach((card, i) => {
+    if (card.querySelector(".fav-toggle-btn")) return;
+    const title = card.querySelector("h2, h3, h4")?.innerText.trim() || `uni-${i}`;
+    const btn = document.createElement("button");
+    btn.className = "fav-toggle-btn";
+    btn.innerText = favs.includes(title) ? "★ Favorilerde" : "☆ Favorilere Ekle";
+    btn.style.cssText = "margin-top:8px; padding:5px 10px; border-radius:6px; border:1px solid #f59e0b; background:#fef3c7; color:#92400e; cursor:pointer; font-weight:600;";
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      let list = JSON.parse(localStorage.getItem("uniFavs") || "[]");
+      if (list.includes(title)) {
+        list = list.filter(x => x !== title);
+        btn.innerText = "☆ Favorilere Ekle";
+      } else {
+        list.push(title);
+        btn.innerText = "★ Favorilerde";
+      }
+      localStorage.setItem("uniFavs", JSON.stringify(list));
+    };
+    card.appendChild(btn);
+  });
+}
+setInterval(initFavInteraction, 1500);
 
 renderUniversities();
 initTurkeyMap();
