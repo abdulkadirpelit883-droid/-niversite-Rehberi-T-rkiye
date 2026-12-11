@@ -2278,30 +2278,7 @@ async function loadRealYokAtlasData() {
     if (!resp.ok) throw new Error('JSON bulunamadı');
     const data = await resp.json();
     applyRealYokAtlasData(data);
-    function applyCustomFilters() {
-  const q = document.getElementById("globalUniSearch").value.toLowerCase();
-  const t = document.getElementById("globalUniType").value.toLowerCase();
-  const s = document.getElementById("globalUniSort").value;
-  const items = Array.from(document.querySelectorAll(".uni-card, .university-card, .card"));
-
-  items.forEach(el => {
-    const txt = el.innerText.toLowerCase();
-    const matchQ = txt.includes(q);
-    const matchT = t === "all" || txt.includes(t);
-    el.style.display = (matchQ && matchT) ? "" : "none";
-  });
-
-  if (items.length > 0 && s !== "default") {
-    const parent = items[0].parentElement;
-    items.sort((a, b) => s === "az"
-      ? a.innerText.localeCompare(b.innerText, "tr")
-      : b.innerText.localeCompare(a.innerText, "tr")
-    ).forEach(el => parent.appendChild(el));
-  }
-}
-document.getElementById("globalUniSearch")?.addEventListener("input", applyCustomFilters);
-document.getElementById("globalUniType")?.addEventListener("change", applyCustomFilters);
-document.getElementById("globalUniSort")?.addEventListener("change", applyCustomFilters);
+  
   } catch (e) {
     const banner = document.getElementById("dataStatusBanner");
     const inner = document.getElementById("dataStatusInner");
@@ -2314,6 +2291,20 @@ document.getElementById("globalUniSort")?.addEventListener("change", applyCustom
 renderUniversities();
 initTurkeyMap();
 loadRealYokAtlasData();
+// Yeni Kullanıcı Etkileşimi: Tema Değiştirici (Dark/Light Mode)
+(function addThemeSwitcher() {
+  const btn = document.createElement("button");
+  btn.id = "themeToggleBtn";
+  btn.innerText = "🌙 Gece / ☀️ Gündüz Modu";
+  btn.style.cssText = "position:fixed; bottom:20px; right:20px; z-index:9999; padding:10px 16px; border-radius:25px; border:none; background:#2563eb; color:#fff; font-weight:bold; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.3);";
+  let isLight = false;
+  btn.onclick = () => {
+    isLight = !isLight;
+    document.body.style.filter = isLight ? "invert(0.92) hue-rotate(180deg)" : "none";
+    btn.innerText = isLight ? "🌙 Gece Moduna Dön" : "☀️ Gündüz Moduna Geç";
+  };
+  document.body.appendChild(btn);
+})();
 </script>
 
 </body>
