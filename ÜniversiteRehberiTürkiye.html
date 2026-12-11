@@ -927,7 +927,19 @@ footer {
 </style>
 </head>
 <body>
-
+<div id="custom-filter-bar" style="display:flex; gap:10px; justify-content:center; padding:12px; background:#1e293b; border-radius:10px; margin:10px auto; max-width:900px; flex-wrap:wrap; position:relative; z-index:999;">
+  <input type="text" id="globalUniSearch" placeholder="Üniversite veya şehir ara..." style="padding:8px 12px; border-radius:6px; border:1px solid #475569; min-width:220px; color:#000;">
+  <select id="globalUniType" style="padding:8px 12px; border-radius:6px; border:1px solid #475569; color:#000;">
+    <option value="all">Tüm Türler</option>
+    <option value="devlet">Devlet</option>
+    <option value="vakıf">Vakıf</option>
+  </select>
+  <select id="globalUniSort" style="padding:8px 12px; border-radius:6px; border:1px solid #475569; color:#000;">
+    <option value="default">Sıralama: Varsayılan</option>
+    <option value="az">İsim (A - Z)</option>
+    <option value="za">İsim (Z - A)</option>
+  </select>
+</div>
 <!-- Üst Menü -->
 <header class="navbar">
   <div class="logo-area">
@@ -1765,7 +1777,7 @@ function toggleFavorite(uniName, ev) {
   else favoritesSet.add(uniName);
   localStorage.setItem("uni_favorites_2026", JSON.stringify([...favoritesSet]));
   updateFavBadge();
-  renderUniversities();
+  930;
 }
 
 function toggleFavFilter(forceOn = false) {
@@ -2266,6 +2278,30 @@ async function loadRealYokAtlasData() {
     if (!resp.ok) throw new Error('JSON bulunamadı');
     const data = await resp.json();
     applyRealYokAtlasData(data);
+    function applyCustomFilters() {
+  const q = document.getElementById("globalUniSearch").value.toLowerCase();
+  const t = document.getElementById("globalUniType").value.toLowerCase();
+  const s = document.getElementById("globalUniSort").value;
+  const items = Array.from(document.querySelectorAll(".uni-card, .university-card, .card"));
+
+  items.forEach(el => {
+    const txt = el.innerText.toLowerCase();
+    const matchQ = txt.includes(q);
+    const matchT = t === "all" || txt.includes(t);
+    el.style.display = (matchQ && matchT) ? "" : "none";
+  });
+
+  if (items.length > 0 && s !== "default") {
+    const parent = items[0].parentElement;
+    items.sort((a, b) => s === "az"
+      ? a.innerText.localeCompare(b.innerText, "tr")
+      : b.innerText.localeCompare(a.innerText, "tr")
+    ).forEach(el => parent.appendChild(el));
+  }
+}
+document.getElementById("globalUniSearch")?.addEventListener("input", applyCustomFilters);
+document.getElementById("globalUniType")?.addEventListener("change", applyCustomFilters);
+document.getElementById("globalUniSort")?.addEventListener("change", applyCustomFilters);
   } catch (e) {
     const banner = document.getElementById("dataStatusBanner");
     const inner = document.getElementById("dataStatusInner");
